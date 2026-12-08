@@ -68,7 +68,11 @@
     }
 
     function setOption() {
-      msg[this.name] = this.value;
+      if (this.type === 'range') {
+        msg[this.name] = parseFloat(this.value);
+      } else {
+        msg[this.name] = this.value;
+      }
     }
 
     function toggle(startOver = true) {
@@ -103,12 +107,13 @@
     }
 
     voicesDropdown.addEventListener('change', setVoice);
-    options.forEach((option) => option.addEventListener('change', setOption));
+    options.forEach((option) => {
+      option.addEventListener('input', setOption);
+      option.addEventListener('change', setOption);
+    });
     speakButton.addEventListener('click', () => toggle(true));
     stopButton.addEventListener('click', stopSpeech);
   </script>
 
 </body>
 </html>
-```[cite: 11, 12, 13]
-
