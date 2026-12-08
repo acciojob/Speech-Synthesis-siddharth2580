@@ -28,7 +28,113 @@
 
   </div>
 
-  <script src="script.js"></script>
+  <script>
+    const msg = new SpeechSynthesisUtterance();
+    let voices = [];
+    const voicesDropdown = document.querySelector('[name="voice"]');
+    const options = document.querySelectorAll('[type="range"], [name="text"]');
+    const speakButton = document.querySelector('#speak');
+    const stopButton = document.querySelector('#stop');
+
+    // Your code goes here
+    const textArea = document.querySelector('[name="text"]');
+    const rateInput = document.querySelector('[name="rate"]');
+    const pitchInput = document.querySelector('[name="pitch"]');
+
+    function populateVoices() {
+      if (typeof speechSynthesis === 'undefined') {
+        voicesDropdown.innerHTML = '<option value="">No voices available</option>';
+        return;
+      }
+
+      voices = speechSynthesis.getVoices() || [];
+
+      if (voices.length === 0) {
+        voicesDropdown.innerHTML = '<option value="">No voices available</option>';
+        return;
+      }
+
+      voicesDropdown.innerHTML =
+        '<option value="">Select A Voice</option>' +
+        voices
+          .map(
+            (voice, idx) =>
+              `<option value="${idx}">${voice.name} (${voice.lang})</option>`
+          )
+          .join('');
+
+      if (!msg.voice) {
+        msg.voice = voices[0];
+      }
+    }
+
+    function setVoice() {
+      const selectedIndex = parseInt(this.value, 10);
+      if (!isNaN(selectedIndex) && voices[selectedIndex]) {
+        msg.voice = voices[selectedIndex];
+        toggle();
+      }
+    }
+
+    function setOption() {
+      const el = this && this.name ? this : null;
+      if (!el) return;
+
+      if (el.type === 'range') {
+        msg[el.name] = parseFloat(el.value);
+      } else {
+        msg[el.name] = el.value;
+      }
+
+      if (typeof speechSynthesis !== 'undefined' && speechSynthesis.speaking) {
+        toggle();
+      }
+    }
+
+    function toggle(startOver = true) {
+      if (typeof speechSynthesis === 'undefined') return;
+
+      const currentText = textArea ? textArea.value : (msg.text || '');
+      if (!currentText || currentText.trim() === '') {
+        speechSynthesis.cancel();
+        return;
+      }
+
+      if (rateInput) msg.rate = parseFloat(rateInput.value);
+      if (pitchInput) msg.pitch = parseFloat(pitchInput.value);
+      msg.text = currentText;
+
+      speechSynthesis.cancel();
+
+      if (startOver) {
+        speechSynthesis.speak(msg);
+      }
+    }
+
+    function stopSpeech() {
+      if (typeof speechSynthesis !== 'undefined') {
+        speechSynthesis.cancel();
+      }
+    }
+
+    if (rateInput) msg.rate = parseFloat(rateInput.value) || 1;
+    if (pitchInput) msg.pitch = parseFloat(pitchInput.value) || 1;
+    if (textArea) msg.text = textArea.value;
+
+    populateVoices();
+    if (typeof speechSynthesis !== 'undefined' && speechSynthesis.addEventListener) {
+      speechSynthesis.addEventListener('voiceschanged', populateVoices);
+    }
+
+    voicesDropdown.addEventListener('change', setVoice);
+    options.forEach((option) => {
+      option.addEventListener('change', setOption);
+      option.addEventListener('input', setOption);
+    });
+    speakButton.addEventListener('click', () => toggle(true));
+    stopButton.addEventListener('click', stopSpeech);
+  </script>
 
 </body>
 </html>
+```[cite: 11, 15
