@@ -80,8 +80,12 @@
       const el = this && this.name ? this : null;
       if (!el) return;
 
-      if (el.type === 'range') {
-        msg[el.name] = parseFloat(el.value);
+      if (el.name === 'pitch') {
+        const pitchVal = parseFloat(el.value);
+        msg.pitch = Number.isNaN(pitchVal) ? 1 : Math.min(Math.max(pitchVal, 0), 2);
+      } else if (el.name === 'rate') {
+        const rateVal = parseFloat(el.value);
+        msg.rate = Number.isNaN(rateVal) ? 1 : Math.min(Math.max(rateVal, 0.1), 10);
       } else {
         msg[el.name] = el.value;
       }
@@ -100,8 +104,14 @@
         return;
       }
 
-      if (rateInput) msg.rate = parseFloat(rateInput.value);
-      if (pitchInput) msg.pitch = parseFloat(pitchInput.value);
+      if (rateInput) {
+        const r = parseFloat(rateInput.value);
+        msg.rate = Number.isNaN(r) ? 1 : Math.min(Math.max(r, 0.1), 10);
+      }
+      if (pitchInput) {
+        const p = parseFloat(pitchInput.value);
+        msg.pitch = Number.isNaN(p) ? 1 : Math.min(Math.max(p, 0), 2);
+      }
       msg.text = currentText;
 
       speechSynthesis.cancel();
@@ -118,7 +128,10 @@
     }
 
     if (rateInput) msg.rate = parseFloat(rateInput.value) || 1;
-    if (pitchInput) msg.pitch = parseFloat(pitchInput.value) || 1;
+    if (pitchInput) {
+      const initialPitch = parseFloat(pitchInput.value);
+      msg.pitch = Number.isNaN(initialPitch) ? 1 : initialPitch;
+    }
     if (textArea) msg.text = textArea.value;
 
     populateVoices();
@@ -137,4 +150,4 @@
 
 </body>
 </html>
-```[cite: 11, 15
+```[cite: 11, 16]
