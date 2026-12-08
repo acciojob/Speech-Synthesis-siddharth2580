@@ -40,17 +40,10 @@
     const textArea = document.querySelector('[name="text"]');
 
     function populateVoices() {
-      if (!('speechSynthesis' in window)) {
-        voicesDropdown.innerHTML = '<option value="">Speech synthesis not supported</option>';
-        return;
-      }
+      if (typeof speechSynthesis === 'undefined') return;
 
       voices = speechSynthesis.getVoices();
-
-      if (!voices || voices.length === 0) {
-        voicesDropdown.innerHTML = '<option value="">No voices available</option>';
-        return;
-      }
+      if (!voices || voices.length === 0) return;
 
       voicesDropdown.innerHTML =
         '<option value="">Select A Voice</option>' +
@@ -79,15 +72,12 @@
     }
 
     function toggle(startOver = true) {
-      if (!('speechSynthesis' in window)) return;
+      if (typeof speechSynthesis === 'undefined') return;
 
-      const currentText = (textArea ? textArea.value : msg.text || '').trim();
-      if (!currentText) {
-        speechSynthesis.cancel();
-        return;
+      if (textArea) {
+        msg.text = textArea.value;
       }
 
-      msg.text = currentText;
       speechSynthesis.cancel();
 
       if (startOver) {
@@ -96,12 +86,11 @@
     }
 
     function stopSpeech() {
-      if ('speechSynthesis' in window) {
+      if (typeof speechSynthesis !== 'undefined') {
         speechSynthesis.cancel();
       }
     }
 
-    // Initialize default utterance properties
     const rateInput = document.querySelector('[name="rate"]');
     const pitchInput = document.querySelector('[name="pitch"]');
     if (rateInput) msg.rate = parseFloat(rateInput.value) || 1;
@@ -109,7 +98,7 @@
     if (textArea) msg.text = textArea.value;
 
     populateVoices();
-    if ('speechSynthesis' in window && speechSynthesis.addEventListener) {
+    if (typeof speechSynthesis !== 'undefined' && speechSynthesis.addEventListener) {
       speechSynthesis.addEventListener('voiceschanged', populateVoices);
     }
 
@@ -121,3 +110,6 @@
 
 </body>
 </html>
+```[cite: 11, 12, 13]
+
+*(Agar `style.css` file bhi chahiye ho toh upar wale response ka `style.css` code use kar sakte hain[cite: 11].)*
